@@ -4,5 +4,5 @@
   "scripts": {
     "test": "node --test test/*.test.mjs"
   },
-  "license": "MIT"
+  "license": "PolyForm-Shield-1.0.0"
 }

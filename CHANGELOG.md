@@ -4,6 +4,11 @@ All notable changes to ICOR for Life - SQLite Viewer.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.7.1] - 2026-11-30
+
+### Changed
+- Licence: from this version on, PolyForm Shield 1.0.0, held by Paperless Movement, S.L. (source available: use it for anything, change it for your own use, no competing product or service). Earlier versions stay under the MIT License. Changes contributed from outside before this version keep their MIT notice in NOTICE-mit.md.
+
 ## [0.7.0] - 2026-11-28
 
 ### Changed
