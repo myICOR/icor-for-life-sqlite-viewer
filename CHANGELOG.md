@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to ICOR SQLite Viewer. Versions follow [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-11-30
+
+The first public release under the PolyForm Shield License 1.0.0 (see `LICENSE`).
+
+ICOR SQLite Viewer opens the SQLite databases inside your vault, read-only: browse tables, run your own queries, and see dashboards drawn from your data on every device. Part of the ICOR for Life suite.
+
+Versions before 1.0.0 were published under earlier licences and stay under them: the MIT License from 0.6.0, and the ICOR for Life Source-Available License (Code) v1.0 before that. Their history is not part of this repository.
+
+### Thanks
+
+Fixes and features contributed from outside before 1.0.0 are part of this release and keep their MIT notice in `NOTICE-mit.md`:
+
+- Matt Zymet (@zymetm): two fixes (#3, #5).
