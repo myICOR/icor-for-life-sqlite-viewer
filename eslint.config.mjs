@@ -5,9 +5,10 @@
  * test/icor-kit.verify.mjs is written by ICOR Objects' kit/sync.mjs, so it is not linted here. The names main.js gives every module from outside
  * the bundle are declared as globals: `IcorKit` (the ICOR kit block), `sqlJsModule` and `EMBEDDED_SQL_WASM_B64` (the
  * embedded sql.js), and CommonJS's `require` and `module` (src/main.js sets module.exports; the desktop engine
- * requires child_process, fs and path inside a function, behind Platform.isDesktopApp, so a phone never loads them).
+ * requires child_process and path inside a function, behind Platform.isDesktopApp, so a phone never loads them).
  * The tests, the build and the scripts get ESLint's recommended rules. Built and vendored files are not linted:
- * main.js is made from src/, sql-wasm.js is sql.js as it ships. */
+ * main.js is made from src/, vendor/sql-wasm.js is sql.js as it ships. src/icor-kit.js is the ICOR kit as kit/sync.mjs
+ * writes it. */
 import js from '@eslint/js';
 import globals from 'globals';
 import obsidianmd from 'eslint-plugin-obsidianmd';
@@ -20,7 +21,7 @@ const unused = ['error', { caughtErrors: 'none', ignoreRestSiblings: true }];
 const forSrc = (c) => (!c.files || c.files.every((f) => typeof f === 'string' && f.startsWith('**/*.') && /\bjs\b/.test(f)) ? { ...c, files: ['src/**/*.js'] } : c);
 
 export default [
-  { ignores: ['main.js', 'sql-wasm.js', 'node_modules/**', 'test/icor-kit.verify.mjs'] },
+  { ignores: ['main.js', 'vendor/**', 'node_modules/**', 'src/icor-kit.js', 'test/icor-kit.verify.mjs'] },
   ...obsidianmd.configs.recommended.map(forSrc),
   {
     files: ['src/**/*.js'],

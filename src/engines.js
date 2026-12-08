@@ -20,7 +20,6 @@ function makeDesktopDeps() {
   return {
     childProcess: require('child_process'),
     pathx: require('path'),
-    fsx: require('fs'),
   };
 }
 
@@ -112,22 +111,13 @@ class WasmEngine {
     this.open = new Map(); /* dbPath -> { db, mtime, size } */
   }
 
-  /* The sql.js wasm, from the plugin folder when a standalone
-   * sql-wasm.wasm is installed there (manual installs), otherwise the copy
-   * embedded at the end of main.js. Obsidian's community-directory installer
-   * downloads exactly three files (main.js, manifest.json, styles.css), so a
-   * directory install runs on the embedded copy. The JavaScript half of
-   * sql.js is always the code embedded in main.js: code is never read from
-   * disk and evaluated. */
+  /* The sql.js wasm: always the copy embedded in main.js, the same build as
+   * the JavaScript half beside it. Obsidian's community-directory installer
+   * downloads exactly three files (main.js, manifest.json, styles.css), and
+   * the release is those three, so nothing else is read from the plugin
+   * folder: a sql-wasm.wasm left there by an old manual install is ignored,
+   * and code is never read from disk and evaluated. */
   async loadWasm() {
-    const adapter = this.plugin.app.vault.adapter;
-    const wasmPath = this.plugin.manifest.dir + '/sql-wasm.wasm';
-    try {
-      if (await adapter.exists(wasmPath)) return new Uint8Array(await adapter.readBinary(wasmPath));
-    } catch (e) {
-      /* A half-copied or unreadable standalone file falls through to the
-       * embedded copy rather than breaking the engine. */
-    }
     return bytesOfB64(EMBEDDED_SQL_WASM_B64);
   }
 
@@ -180,6 +170,13 @@ class QueryService {
   }
 
   cliReady() { return !!(this.deps && this.cli && this.cli.ok); }
+
+  /* Whether a sqlite3 tool answers at `bin` (a path the member typed), without
+   * saving it: the same --version run as detect(). Off the desktop, never. */
+  async probe(bin) {
+    if (!this.deps) return { ok: false, reason: 'Not on a desktop.' };
+    return detectCli(this.deps, bin);
+  }
 
   /* Which engine answers for this database, or a plain reason why none can. */
   async engineFor(dbPath) {

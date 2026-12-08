@@ -4,8 +4,8 @@ ICOR for Life - SQLite Viewer bundles one third-party component.
 
 ## sql.js
 
-`sql-wasm.js` and `sql-wasm.wasm` are sql.js version 1.13.0, a WebAssembly
-build of SQLite, vendored unmodified from
+`vendor/sql-wasm.js` and `vendor/sql-wasm.wasm` are sql.js version 1.13.0, a
+WebAssembly build of SQLite, vendored unmodified from
 https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.13.0/. It is the engine
 that reads databases on phones and tablets, and on desktops without the
 sqlite3 command line tool. Both files are vendored in the repository, and nothing is ever downloaded.
@@ -16,15 +16,16 @@ downloads only `main.js`, `manifest.json` and `styles.css`:
   (`scripts/embed-sql-js.mjs` makes it at every build, `npm run build`; no `Function` constructor, no eval).
 - `sql-wasm.wasm` as a base64 string.
 
-A standalone `sql-wasm.wasm` in the plugin folder (manual installs) is used
-when present; code is never read from the plugin folder. A test gate asserts
-the embedded copies match the vendored files byte for byte.
+The release is `main.js`, `manifest.json` and `styles.css` only: the vendored
+files are not shipped beside them, and nothing is read from the plugin folder
+(a `sql-wasm.wasm` an older manual install left there is ignored). A test gate
+asserts the embedded copies match the vendored files byte for byte.
 
 SHA-256 of the vendored standalone files (unchanged since 0.5.0; the
 embedded copies are the same bytes in base64 encoding):
 
-- `sql-wasm.js` `694ca5b36aa3e6e71f417819d7df390b65343665fcfa5c69015ca33d93d291b3`
-- `sql-wasm.wasm` `0734155c83e493983d1f2ff5b09a4fab6e35a32e9449c7e4e545756439f62d73`
+- `vendor/sql-wasm.js` `694ca5b36aa3e6e71f417819d7df390b65343665fcfa5c69015ca33d93d291b3`
+- `vendor/sql-wasm.wasm` `0734155c83e493983d1f2ff5b09a4fab6e35a32e9449c7e4e545756439f62d73`
 
 sql.js is licensed under the MIT License (https://github.com/sql-js/sql.js):
 
