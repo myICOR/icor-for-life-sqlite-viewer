@@ -255,7 +255,10 @@ class SqliteBrowserView extends FileView {
       if (kinds[ci] === 'num') th.addClass('icor-sqlv-num');
       const btn = th.createEl('button', { cls: 'icor-sqlv-sort' });
       btn.createSpan({ cls: 'icor-sqlv-sort-label', text: col });
-      if (this.sortCol === col) btn.createSpan({ cls: 'icor-sqlv-sort-mark', text: this.sortDir === 'asc' ? '▴' : '▾' });
+      if (this.sortCol === col) {
+        th.addClass('is-sorted');
+        btn.createSpan({ cls: 'icor-sqlv-sort-mark', text: this.sortDir === 'asc' ? '▴' : '▾' });
+      }
       btn.setAttribute('aria-label', 'Sort by ' + col);
       /* The full name survives a narrow column. */
       btn.setAttribute('title', col);

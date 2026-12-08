@@ -1,5 +1,5 @@
 // The embedded sql.js block main.js carries, made from the vendored
-// sql-wasm.js and sql-wasm.wasm. esbuild.config.mjs puts it in front of the
+// vendor/sql-wasm.js and vendor/sql-wasm.wasm. esbuild.config.mjs puts it in front of the
 // bundle on every build (1.6.1; before, this script patched main.js by hand),
 // so after a sql.js bump: replace the two vendored files, then npm run build.
 //
@@ -24,10 +24,10 @@ const PREAMBLE = [
   ' * for byte. The vendored originals and their hashes are recorded in THIRD-PARTY-NOTICES.md. */',
 ];
 
-/** The preamble and the block, from `<repo>/sql-wasm.js` and `<repo>/sql-wasm.wasm`. */
+/** The preamble and the block, from `<repo>/vendor/sql-wasm.js` and `<repo>/vendor/sql-wasm.wasm`. */
 export function embeddedBlock(repo) {
-  const js = readFileSync(resolve(repo, 'sql-wasm.js'), 'utf8');
-  const wasm = readFileSync(resolve(repo, 'sql-wasm.wasm')).toString('base64');
+  const js = readFileSync(resolve(repo, 'vendor', 'sql-wasm.js'), 'utf8');
+  const wasm = readFileSync(resolve(repo, 'vendor', 'sql-wasm.wasm')).toString('base64');
   if (js.includes(END)) throw new Error('sql-wasm.js contains the end marker');
   return [
     ...PREAMBLE,

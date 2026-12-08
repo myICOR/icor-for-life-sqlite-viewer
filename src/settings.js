@@ -239,9 +239,10 @@ class SqliteViewerSettingTab extends PluginSettingTab {
           const check = checkSqlite3Path(v);
           if (!check.ok) { new Notice(check.reason); return; }
           if (!check.empty) {
-            const fsDeps = plugin.query.deps;
-            if (fsDeps && fsDeps.fsx && !fsDeps.fsx.existsSync(check.path)) {
-              new Notice('Nothing exists at that path. The setting was not saved.');
+            /* asked of the tool itself (sqlite3 --version), so the plugin never looks at the disk outside the vault */
+            const probe = await plugin.query.probe(check.path);
+            if (!probe.ok && !probe.version) {
+              new Notice('No sqlite3 tool answers at that path. The setting was not saved.');
               return;
             }
           }

@@ -57,8 +57,8 @@
  *
  * Plain JavaScript modules, no runtime npm dependencies: the build bundles
  * src/ and nothing else (npm run build; npm run gate checks main.js is what
- * src/ builds). The one vendored exception is sql.js (sql-wasm.js +
- * sql-wasm.wasm, pinned 1.13.0, MIT, see THIRD-PARTY-NOTICES.md), embedded
+ * src/ builds). The one vendored exception is sql.js (vendor/sql-wasm.js
+ * + vendor/sql-wasm.wasm, pinned 1.13.0, MIT, see THIRD-PARTY-NOTICES.md), embedded
  * by the build. Plain words in every string the member reads.
  */
 

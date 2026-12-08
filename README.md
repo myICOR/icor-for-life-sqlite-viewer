@@ -48,12 +48,17 @@ too large to sync still shows you its answers.
 - **Reads database files in your vault.** Read-only, always. It never writes
   to your databases, and it cannot alter your data.
 - **Writes the dashboards you save**, as ordinary files in your vault.
-
-- **On the desktop, starts the `sqlite3` tool once per query**, when your
-  computer has version 3.37.0 or newer: in safe mode (`-safe`) and read-only,
-  with your query as one argument and never through a shell. Safe mode shuts
-  the tool's own file and command functions. Without it, or on a phone, the
-  built-in engine (sql.js) reads the database instead.
+- **On the desktop, starts the `sqlite3` tool once per query** (through
+  Node's `child_process`), when your computer has version 3.37.0 or newer: in
+  safe mode (`-safe`) and read-only, with your query as one argument and never
+  through a shell. Safe mode shuts the tool's own file and command functions.
+  The tool is the one on your system, or the one at the path you set under
+  Advanced (checked by running it with `--version`); it opens the database by
+  its full path on your disk, inside your vault. Without it, or on a phone,
+  the built-in engine (sql.js, inside `main.js`) reads the database instead.
+- **Reads no other file outside your vault.** The plugin itself opens files
+  only through Obsidian. The bundled sql.js carries Node file code of its own
+  for running outside a browser; inside Obsidian it never runs.
 
 **It makes no network connection.**
 
