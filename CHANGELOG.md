@@ -2,6 +2,10 @@
 
 All notable changes to ICOR SQLite Viewer. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.0.2] - 2026-12-08
+
+- Requires Obsidian 1.8.7 or newer, like the rest of ICOR for Life (on an older Obsidian, 2.0.1 stays installed); the directory's CSS scan then has nothing to report
+
 ## [2.0.1] - 2026-12-08
 
 - ICOR kit 1.15.0: clean for the directory's source and CSS scan (Obsidian's createEl, no unnecessary type assertions, no text-decoration-color, clip-path, column-gap or :has in the settings look); nothing behaves differently

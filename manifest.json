@@ -1,8 +1,8 @@
 {
   "id": "icor-for-life-sqlite-viewer",
   "name": "ICOR SQLite Viewer",
-  "version": "2.0.1",
-  "minAppVersion": "1.5.0",
+  "version": "2.0.2",
+  "minAppVersion": "1.8.7",
   "description": "Open the SQLite databases in your vault, read-only. Browse tables, run your own queries and see dashboards drawn from your data on every device. Part of the ICOR for Life suite. Works best with the free ICOR for Life folder from myicor.com.",
   "author": "Paperless Movement S.L.",
   "authorUrl": "https://myicor.com",
