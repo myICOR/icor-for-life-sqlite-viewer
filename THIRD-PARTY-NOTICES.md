@@ -13,7 +13,7 @@ sqlite3 command line tool. Both files are vendored in the repository, and nothin
 downloads only `main.js`, `manifest.json` and `styles.css`:
 
 - `sql-wasm.js` as plain code, verbatim, inside a function
-  (`scripts/embed-sql-js.mjs` writes it; no `Function` constructor, no eval).
+  (`scripts/embed-sql-js.mjs` makes it at every build, `npm run build`; no `Function` constructor, no eval).
 - `sql-wasm.wasm` as a base64 string.
 
 A standalone `sql-wasm.wasm` in the plugin folder (manual installs) is used
