@@ -227,21 +227,32 @@ class IcorSqliteViewerPlugin extends Plugin {
     return spec;
   }
 
+  cacheApproved(spec) {
+    return Array.isArray(this.settings.cachedDashboards) && this.settings.cachedDashboards.includes(spec.id);
+  }
+
+  cacheIdentity(spec) {
+    return JSON.stringify([spec.id, spec.database, spec.globalTimeframe, spec.tiles]);
+  }
+
   async writeDashboardCache(spec, tiles) {
+    if (!this.cacheApproved(spec)) return;
     const adapter = this.app.vault.adapter;
     const path = dashCachePath(this.settings.cacheFolder, spec.id);
     const folder = path.slice(0, path.lastIndexOf('/'));
     await ensureFolder(adapter, folder);
     const payload = {
       dashboardId: spec.id,
+      identity: this.cacheIdentity(spec),
       title: spec.title,
       computedAt: new Date().toISOString(),
       tiles,
     };
-    await adapter.write(path, JSON.stringify(payload, null, 2));
+    if (this.cacheApproved(spec)) await adapter.write(path, JSON.stringify(payload, null, 2));
   }
 
   async readDashboardCache(spec) {
+    if (!this.cacheApproved(spec)) return null;
     const adapter = this.app.vault.adapter;
     const candidates = [dashCachePath(this.settings.cacheFolder, spec.id)];
     if (spec.database) candidates.push(cachePathFor(this.settings.cacheFolder, spec.database, spec.id));
@@ -249,7 +260,7 @@ class IcorSqliteViewerPlugin extends Plugin {
       if (!(await adapter.exists(path))) continue;
       try {
         const cache = JSON.parse(await adapter.read(path));
-        if (cache && Array.isArray(cache.tiles) && typeof cache.computedAt === 'string') return cache;
+        if (cache && cache.dashboardId === spec.id && cache.identity === this.cacheIdentity(spec) && Array.isArray(cache.tiles) && typeof cache.computedAt === 'string') return cache;
       } catch (e) { /* an unreadable cache reads as no cache */ }
     }
     return null;

@@ -40,8 +40,7 @@ put it.
 Start one with **New database dashboard**: in the command palette, or by
 right-clicking your databases folder (`11 Databases`) or the dashboards folder.
 
-**On your phone**, see the same dashboards from a synced cache, so a database
-too large to sync still shows you its answers.
+**On your phone**, open a dashboard directly when the database fits. To share computed results, enable **Save results for other devices** on that dashboard on desktop. The saved results include query text and returned rows. The cache folder can sync with the vault. Leave this off for sensitive information. Turning it off leaves previous copies in place. A dashboard whose query has changed needs a new result.
 
 ## What it touches
 

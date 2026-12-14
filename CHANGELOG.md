@@ -2,6 +2,10 @@
 
 All notable changes to ICOR SQLite Viewer. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.0.3] - 2026-12-14
+
+- Choose which dashboards may cache results. Saved results are used only when the dashboard definition matches. Existing cache files stay in place.
+
 ## [2.0.2] - 2026-12-08
 
 - Requires Obsidian 1.8.7 or newer, like the rest of ICOR for Life (on an older Obsidian, 2.0.1 stays installed); the directory's CSS scan then has nothing to report
