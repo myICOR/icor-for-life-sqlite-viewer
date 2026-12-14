@@ -134,6 +134,27 @@ class SqliteDashboardsView extends ItemView {
   async renderDashboard(root, spec) {
     const host = root.createDiv({ cls: 'icor-sqlv-dash' });
     this.renderHeader(host, spec);
+    if (Platform.isDesktopApp) {
+      const row = host.createEl('label', { cls: 'icor-sqlv-note' });
+      const toggle = row.createEl('input', { attr: { type: 'checkbox' } });
+      toggle.checked = this.plugin.cacheApproved(spec);
+      row.createSpan({ text: ' Save results for other devices. Query results can sync with the vault. Turning this off keeps existing files.' });
+      toggle.addEventListener('change', async () => {
+        const previous = this.plugin.settings.cachedDashboards;
+        const ids = new Set(Array.isArray(previous) ? previous : []);
+        if (toggle.checked) ids.add(spec.id);
+        else ids.delete(spec.id);
+        this.plugin.settings.cachedDashboards = Array.from(ids);
+        try { await this.plugin.saveSettings(); }
+        catch {
+          this.plugin.settings.cachedDashboards = previous;
+          toggle.checked = this.plugin.cacheApproved(spec);
+          new Notice('Could not save your dashboard preference.');
+          return;
+        }
+        await this.reload();
+      });
+    }
     const status = host.createDiv({ cls: 'icor-sqlv-note icor-sqlv-dash-status' });
     const grid = host.createDiv({ cls: 'icor-sqlv-grid' });
     this.gridState = { spec, grid, cols: 0, cellH: 0, tileEls: [], layouts: [], addEl: null };
@@ -510,7 +531,7 @@ class SqliteDashboardsView extends ItemView {
         }
       } else {
         if (tile.title) tileEl.createDiv({ cls: 'icor-sqlv-tile-title', text: tile.title });
-        tileEl.createDiv({ cls: 'icor-sqlv-note', text: (choice.reason || 'This database cannot be opened here.') + ' No cached result yet. Open this dashboard once on the desktop and sync.' });
+        tileEl.createDiv({ cls: 'icor-sqlv-note', text: (choice.reason || 'This database cannot be opened here.') + ' No matching saved result. On desktop, enable saving for this dashboard only if its data can sync.' });
       }
     }
 
@@ -530,7 +551,7 @@ class SqliteDashboardsView extends ItemView {
     }
     /* The cache the phone renders from. Only a fully live, fully healthy
      * run is worth freezing; anything less would overwrite a good cache. */
-    if (!failed && !fromCache && Platform.isDesktopApp) {
+    if (!failed && !fromCache && Platform.isDesktopApp && this.plugin.cacheApproved(spec)) {
       try {
         await this.plugin.writeDashboardCache(spec, cachedTiles);
       } catch (e) {

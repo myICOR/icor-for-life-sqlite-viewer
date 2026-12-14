@@ -10504,6 +10504,28 @@ var SqliteDashboardsView = class extends import_obsidian9.ItemView {
   async renderDashboard(root, spec) {
     const host = root.createDiv({ cls: "icor-sqlv-dash" });
     this.renderHeader(host, spec);
+    if (import_obsidian9.Platform.isDesktopApp) {
+      const row = host.createEl("label", { cls: "icor-sqlv-note" });
+      const toggle = row.createEl("input", { attr: { type: "checkbox" } });
+      toggle.checked = this.plugin.cacheApproved(spec);
+      row.createSpan({ text: " Save results for other devices. Query results can sync with the vault. Turning this off keeps existing files." });
+      toggle.addEventListener("change", async () => {
+        const previous = this.plugin.settings.cachedDashboards;
+        const ids = new Set(Array.isArray(previous) ? previous : []);
+        if (toggle.checked) ids.add(spec.id);
+        else ids.delete(spec.id);
+        this.plugin.settings.cachedDashboards = Array.from(ids);
+        try {
+          await this.plugin.saveSettings();
+        } catch {
+          this.plugin.settings.cachedDashboards = previous;
+          toggle.checked = this.plugin.cacheApproved(spec);
+          new import_obsidian9.Notice("Could not save your dashboard preference.");
+          return;
+        }
+        await this.reload();
+      });
+    }
     const status = host.createDiv({ cls: "icor-sqlv-note icor-sqlv-dash-status" });
     const grid = host.createDiv({ cls: "icor-sqlv-grid" });
     this.gridState = { spec, grid, cols: 0, cellH: 0, tileEls: [], layouts: [], addEl: null };
@@ -10886,7 +10908,7 @@ var SqliteDashboardsView = class extends import_obsidian9.ItemView {
         }
       } else {
         if (tile.title) tileEl.createDiv({ cls: "icor-sqlv-tile-title", text: tile.title });
-        tileEl.createDiv({ cls: "icor-sqlv-note", text: (choice.reason || "This database cannot be opened here.") + " No cached result yet. Open this dashboard once on the desktop and sync." });
+        tileEl.createDiv({ cls: "icor-sqlv-note", text: (choice.reason || "This database cannot be opened here.") + " No matching saved result. On desktop, enable saving for this dashboard only if its data can sync." });
       }
     }
     if (!spec.tiles.length) {
@@ -10903,7 +10925,7 @@ var SqliteDashboardsView = class extends import_obsidian9.ItemView {
     } else {
       line = spec.tiles.length + (spec.tiles.length === 1 ? " query" : " queries") + " in " + (Date.now() - t0) + " ms.";
     }
-    if (!failed && !fromCache && import_obsidian9.Platform.isDesktopApp) {
+    if (!failed && !fromCache && import_obsidian9.Platform.isDesktopApp && this.plugin.cacheApproved(spec)) {
       try {
         await this.plugin.writeDashboardCache(spec, cachedTiles);
       } catch (e) {
@@ -11735,20 +11757,29 @@ var IcorSqliteViewerPlugin = class extends import_obsidian13.Plugin {
     await this.saveDashboardSpec(spec);
     return spec;
   }
+  cacheApproved(spec) {
+    return Array.isArray(this.settings.cachedDashboards) && this.settings.cachedDashboards.includes(spec.id);
+  }
+  cacheIdentity(spec) {
+    return JSON.stringify([spec.id, spec.database, spec.globalTimeframe, spec.tiles]);
+  }
   async writeDashboardCache(spec, tiles) {
+    if (!this.cacheApproved(spec)) return;
     const adapter = this.app.vault.adapter;
     const path = dashCachePath(this.settings.cacheFolder, spec.id);
     const folder = path.slice(0, path.lastIndexOf("/"));
     await ensureFolder(adapter, folder);
     const payload = {
       dashboardId: spec.id,
+      identity: this.cacheIdentity(spec),
       title: spec.title,
       computedAt: (/* @__PURE__ */ new Date()).toISOString(),
       tiles
     };
-    await adapter.write(path, JSON.stringify(payload, null, 2));
+    if (this.cacheApproved(spec)) await adapter.write(path, JSON.stringify(payload, null, 2));
   }
   async readDashboardCache(spec) {
+    if (!this.cacheApproved(spec)) return null;
     const adapter = this.app.vault.adapter;
     const candidates = [dashCachePath(this.settings.cacheFolder, spec.id)];
     if (spec.database) candidates.push(cachePathFor(this.settings.cacheFolder, spec.database, spec.id));
@@ -11756,7 +11787,7 @@ var IcorSqliteViewerPlugin = class extends import_obsidian13.Plugin {
       if (!await adapter.exists(path)) continue;
       try {
         const cache = JSON.parse(await adapter.read(path));
-        if (cache && Array.isArray(cache.tiles) && typeof cache.computedAt === "string") return cache;
+        if (cache && cache.dashboardId === spec.id && cache.identity === this.cacheIdentity(spec) && Array.isArray(cache.tiles) && typeof cache.computedAt === "string") return cache;
       } catch (e) {
       }
     }
